@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Hamza Khan | Data Scientist and Analyst</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#050810; --bg2:#080d1a;
+  --surface:rgba(255,255,255,0.03); --surface2:rgba(255,255,255,0.06);
+  --border:rgba(255,255,255,0.08); --border2:rgba(255,255,255,0.14);
+  --text:#eef0f7; --text2:#8892aa; --text3:#4a5268;
+  --accent:#00d4ff; --accent2:#7b5ea7; --accent3:#00ff9d;
+  --glow:rgba(0,212,255,0.15); --glow2:rgba(123,94,167,0.12);
+  --fd:'Syne',sans-serif; --fb:'Instrument Sans',sans-serif; --fm:'DM Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);font-size:16px;line-height:1.7;overflow-x:hidden;}
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;}
+#scroll-progress{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--accent2),var(--accent),var(--accent3));z-index:200;width:0%;}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;background:var(--bg);z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;transition:opacity 0.7s ease,visibility 0.7s ease;}
+#splash.hidden{opacity:0;visibility:hidden;pointer-events:none;}
+.monogram{width:88px;height:88px;border-radius:50%;border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--fd);font-size:30px;font-weight:800;color:var(--accent);animation:pulse 1.6s ease-in-out infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 20px var(--glow);}50%{box-shadow:0 0 60px rgba(0,212,255,0.35);}}
+.splash-bar-wrap{width:220px;height:1.5px;background:var(--border);border-radius:99px;overflow:hidden;}
+.splash-bar{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent),var(--accent3));width:0%;transition:width 1.5s cubic-bezier(0.4,0,0.2,1);}
+.splash-label{font-family:var(--fm);font-size:11px;color:var(--text3);letter-spacing:0.18em;text-transform:uppercase;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.1rem 2.5rem;display:flex;align-items:center;justify-content:space-between;background:rgba(5,8,16,0.8);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-logo{font-family:var(--fd);font-weight:800;font-size:17px;color:var(--text);letter-spacing:-0.02em;}
+.nav-logo span{color:var(--accent);}
+.nav-links{display:flex;gap:2.25rem;list-style:none;}
+.nav-links a{font-family:var(--fm);font-size:11px;color:var(--text2);text-decoration:none;letter-spacing:0.12em;text-transform:uppercase;transition:color 0.2s;}
+.nav-links a:hover{color:var(--accent);}
+.nav-right{display:flex;gap:0.75rem;align-items:center;}
+.nav-cta{font-family:var(--fm);font-size:11px;letter-spacing:0.08em;padding:0.45rem 1.1rem;border:1px solid var(--accent);border-radius:4px;color:var(--accent);text-decoration:none;transition:background 0.2s,box-shadow 0.2s;}
+.nav-cta:hover{background:rgba(0,212,255,0.08);box-shadow:0 0 20px var(--glow);}
+.nav-cv{font-family:var(--fm);font-size:11px;letter-spacing:0.08em;padding:0.45rem 1.1rem;border:1px solid var(--border2);border-radius:4px;color:var(--text2);cursor:pointer;background:none;transition:border-color 0.2s,color 0.2s;}
+.nav-cv:hover{border-color:var(--accent);color:var(--accent);}
+.burger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;}
+.burger span{width:22px;height:1.5px;background:var(--text);border-radius:99px;display:block;}
+
+/* MOBILE MENU */
+.mob-menu{display:none;position:fixed;inset:0;background:rgba(5,8,16,0.98);z-index:99;flex-direction:column;align-items:center;justify-content:center;gap:2rem;}
+.mob-menu.open{display:flex;}
+.mob-menu a{font-family:var(--fd);font-size:2rem;font-weight:700;color:var(--text);text-decoration:none;transition:color 0.2s;}
+.mob-menu a:hover{color:var(--accent);}
+.mob-close{position:absolute;top:1.5rem;right:2rem;font-size:1.4rem;cursor:pointer;color:var(--text2);background:none;border:none;font-family:var(--fm);}
+
+/* CV MODAL */
+#cv-modal{display:none;position:fixed;inset:0;z-index:500;background:rgba(5,8,16,0.92);backdrop-filter:blur(12px);align-items:center;justify-content:center;}
+#cv-modal.open{display:flex;}
+.cv-box{background:var(--bg2);border:1px solid var(--border2);border-radius:20px;padding:3rem;max-width:520px;width:90%;text-align:center;position:relative;}
+.cv-x{position:absolute;top:1.25rem;right:1.5rem;background:none;border:none;color:var(--text2);font-family:var(--fm);font-size:1.2rem;cursor:pointer;}
+.cv-title{font-family:var(--fd);font-size:1.5rem;font-weight:700;margin-bottom:0.75rem;}
+.cv-sub{font-size:14px;color:var(--text2);margin-bottom:2rem;line-height:1.7;}
+.cv-row{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:1.25rem;text-align:left;margin-bottom:1rem;}
+.cv-row-t{font-family:var(--fm);font-size:10px;color:var(--accent);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:0.5rem;}
+.cv-row-b{font-size:13px;color:var(--text2);line-height:1.6;}
+.cv-btns{margin-top:1.5rem;display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;}
+
+/* LAYOUT */
+main{position:relative;z-index:1;}
+section{padding:6rem 2.5rem;max-width:1120px;margin:0 auto;}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding-top:8rem;max-width:1120px;margin:0 auto;padding-left:2.5rem;padding-right:2.5rem;}
+.hero-tag{font-family:var(--fm);font-size:11px;color:var(--accent);letter-spacing:0.22em;text-transform:uppercase;margin-bottom:1.5rem;display:flex;align-items:center;gap:0.75rem;opacity:0;animation:fadeUp 0.8s 0.2s forwards;}
+.hero-tag::before{content:'';width:32px;height:1px;background:var(--accent);}
+.avail-dot{width:7px;height:7px;border-radius:50%;background:var(--accent3);display:inline-block;animation:blink 1.8s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+h1.hero-name{font-family:var(--fd);font-size:clamp(3.2rem,8.5vw,7.5rem);font-weight:800;line-height:0.92;letter-spacing:-0.03em;margin-bottom:1rem;opacity:0;animation:fadeUp 0.8s 0.35s forwards;}
+h1.hero-name .outline{color:transparent;-webkit-text-stroke:1px rgba(255,255,255,0.18);}
+.hero-role{font-family:var(--fm);font-size:clamp(0.85rem,1.8vw,1rem);color:var(--text2);margin-bottom:2rem;opacity:0;animation:fadeUp 0.8s 0.5s forwards;}
+.hero-role .hi{color:var(--accent);}
+.hero-summary{max-width:580px;font-size:1.05rem;color:var(--text2);line-height:1.8;margin-bottom:2.5rem;opacity:0;animation:fadeUp 0.8s 0.65s forwards;}
+.hero-summary strong{color:var(--text);font-weight:600;}
+.hero-ctas{display:flex;gap:1rem;flex-wrap:wrap;opacity:0;animation:fadeUp 0.8s 0.8s forwards;}
+.btn-p{padding:0.9rem 2rem;background:var(--accent);color:var(--bg);font-family:var(--fm);font-size:12px;font-weight:500;letter-spacing:0.1em;border:none;border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block;transition:box-shadow 0.2s,transform 0.2s;}
+.btn-p:hover{box-shadow:0 0 36px rgba(0,212,255,0.45);transform:translateY(-2px);}
+.btn-s{padding:0.9rem 2rem;background:transparent;color:var(--text);font-family:var(--fm);font-size:12px;letter-spacing:0.1em;border:1px solid var(--border2);border-radius:4px;cursor:pointer;text-decoration:none;display:inline-block;transition:border-color 0.2s,box-shadow 0.2s,transform 0.2s;}
+.btn-s:hover{border-color:var(--accent);box-shadow:0 0 20px var(--glow);transform:translateY(-2px);}
+.hero-stats{display:flex;gap:3rem;margin-top:4rem;flex-wrap:wrap;opacity:0;animation:fadeUp 0.8s 0.95s forwards;}
+.stat-num{font-family:var(--fd);font-size:2.2rem;font-weight:800;color:var(--accent);}
+.stat-label{font-family:var(--fm);font-size:10px;color:var(--text3);letter-spacing:0.12em;text-transform:uppercase;margin-top:3px;}
+
+/* SEC HEADER */
+.sec-hd{margin-bottom:3.5rem;opacity:0;transform:translateY(24px);transition:opacity 0.7s ease,transform 0.7s ease;}
+.sec-hd.visible{opacity:1;transform:none;}
+.sec-tag{font-family:var(--fm);font-size:11px;color:var(--accent);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:0.75rem;}
+.sec-title{font-family:var(--fd);font-size:clamp(2rem,4vw,3rem);font-weight:800;letter-spacing:-0.02em;line-height:1.05;}
+
+/* IMPACT STRIP */
+.impact-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:4rem;}
+.impact-item{background:var(--bg2);padding:1.5rem;text-align:center;transition:background 0.2s;}
+.impact-item:hover{background:var(--surface2);}
+.impact-num{font-family:var(--fd);font-size:2.2rem;font-weight:800;color:var(--accent);display:block;}
+.impact-desc{font-family:var(--fm);font-size:10px;color:var(--text3);letter-spacing:0.12em;text-transform:uppercase;margin-top:4px;}
+
+/* PROJECTS */
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.5rem;}
+.pcard{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;position:relative;display:flex;flex-direction:column;opacity:0;transform:translateY(32px);transition:opacity 0.6s ease,transform 0.6s ease,border-color 0.3s,box-shadow 0.3s;}
+.pcard.visible{opacity:1;transform:translateY(0);}
+.pcard:hover{border-color:rgba(0,212,255,0.28);box-shadow:0 8px 40px rgba(0,212,255,0.07);transform:translateY(-5px) !important;}
+.p-num{font-family:var(--fm);font-size:10px;color:var(--text3);letter-spacing:0.15em;margin-bottom:1rem;}
+.p-title{font-family:var(--fd);font-size:1.2rem;font-weight:700;margin-bottom:0.6rem;}
+.p-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem;}
+.badge{display:inline-block;padding:3px 10px;font-family:var(--fm);font-size:10px;border-radius:4px;}
+.b-cyan{background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.22);color:var(--accent);}
+.b-green{background:rgba(0,255,157,0.07);border:1px solid rgba(0,255,157,0.2);color:var(--accent3);}
+.b-purple{background:rgba(123,94,167,0.1);border:1px solid rgba(123,94,167,0.25);color:#b49fd4;}
+.p-desc{font-size:13.5px;color:var(--text2);line-height:1.7;margin-bottom:1.25rem;}
+.p-bullets{list-style:none;margin-bottom:1.5rem;flex:1;}
+.p-bullets li{font-size:13px;color:var(--text2);padding:4px 0 4px 1rem;position:relative;line-height:1.6;}
+.p-bullets li::before{content:'→';position:absolute;left:0;color:var(--accent3);font-size:10px;top:6px;}
+.p-stack{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1.25rem;}
+.stag{font-family:var(--fm);font-size:10px;color:var(--text3);background:var(--surface2);border:1px solid var(--border);padding:3px 8px;border-radius:3px;}
+.p-link{display:inline-flex;align-items:center;gap:6px;font-family:var(--fm);font-size:11px;color:var(--accent);text-decoration:none;margin-top:auto;border:1px solid rgba(0,212,255,0.2);border-radius:4px;padding:0.45rem 0.9rem;width:fit-content;transition:gap 0.2s,background 0.2s;}
+.p-link:hover{gap:10px;background:rgba(0,212,255,0.06);}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:1px;}
+.timeline::before{content:'';position:absolute;left:0;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,var(--border) 15%,var(--border) 85%,transparent);}
+.tl-item{padding-left:2.5rem;padding-bottom:3rem;position:relative;opacity:0;transform:translateX(-16px);transition:opacity 0.6s ease,transform 0.6s ease;}
+.tl-item.visible{opacity:1;transform:none;}
+.tl-dot{position:absolute;left:-5px;top:7px;width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--glow);}
+.tl-date{font-family:var(--fm);font-size:10px;color:var(--text3);letter-spacing:0.12em;margin-bottom:5px;}
+.tl-role{font-family:var(--fd);font-size:1.15rem;font-weight:700;margin-bottom:3px;}
+.tl-co{font-family:var(--fm);font-size:12px;color:var(--accent);margin-bottom:1rem;}
+.tl-ul{list-style:none;}
+.tl-ul li{font-size:13.5px;color:var(--text2);padding:4px 0 4px 1.25rem;position:relative;line-height:1.65;}
+.tl-ul li::before{content:'▸';position:absolute;left:0;color:var(--accent2);font-size:10px;top:7px;}
+
+/* SKILLS */
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.25rem;}
+.sg{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;opacity:0;transform:translateY(20px);transition:opacity 0.6s ease,transform 0.6s ease,border-color 0.3s;}
+.sg.visible{opacity:1;transform:none;}
+.sg:hover{border-color:var(--border2);}
+.sg-title{font-family:var(--fm);font-size:10px;color:var(--accent);letter-spacing:0.18em;text-transform:uppercase;margin-bottom:1rem;padding-bottom:0.75rem;border-bottom:1px solid var(--border);}
+.skill-tags{display:flex;flex-wrap:wrap;gap:7px;}
+.stk{font-family:var(--fm);font-size:11px;color:var(--text2);background:var(--surface2);border:1px solid var(--border);padding:4px 11px;border-radius:4px;transition:color 0.2s,border-color 0.2s;}
+.stk:hover{color:var(--accent);border-color:rgba(0,212,255,0.3);}
+
+/* EDUCATION */
+.edu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.25rem;}
+.edu-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.75rem;opacity:0;transform:translateY(20px);transition:opacity 0.6s ease,transform 0.6s ease,border-color 0.3s;}
+.edu-card.visible{opacity:1;transform:none;}
+.edu-card:hover{border-color:var(--border2);}
+.edu-deg{font-family:var(--fd);font-size:1.05rem;font-weight:700;margin-bottom:4px;}
+.edu-school{font-family:var(--fm);font-size:11px;color:var(--accent);margin-bottom:6px;}
+.edu-yr{font-family:var(--fm);font-size:10px;color:var(--text3);}
+.cert-list{margin-top:1rem;}
+.cert-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--text2);}
+.cert-item:last-child{border-bottom:none;}
+.cdot{width:6px;height:6px;border-radius:50%;background:var(--accent3);flex-shrink:0;margin-top:6px;}
+
+/* CONTACT */
+.contact-wrap{text-align:center;padding:5rem 2rem;background:var(--surface);border:1px solid var(--border);border-radius:24px;position:relative;overflow:hidden;}
+.contact-wrap::before{content:'';position:absolute;top:-40%;left:50%;transform:translateX(-50%);width:500px;height:500px;background:radial-gradient(circle,rgba(0,212,255,0.05),transparent 65%);pointer-events:none;}
+.contact-title{font-family:var(--fd);font-size:clamp(2.2rem,5vw,3.8rem);font-weight:800;letter-spacing:-0.02em;margin-bottom:1rem;line-height:1.05;}
+.contact-sub{color:var(--text2);font-size:1rem;max-width:460px;margin:0 auto 2.5rem;line-height:1.75;}
+.contact-links{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2rem;}
+.clink{font-family:var(--fm);font-size:11px;color:var(--text2);text-decoration:none;display:flex;align-items:center;gap:6px;padding:0.5rem 1.1rem;border:1px solid var(--border);border-radius:6px;transition:color 0.2s,border-color 0.2s;}
+.clink:hover{color:var(--accent);border-color:rgba(0,212,255,0.3);}
+
+footer{text-align:center;padding:2rem;font-family:var(--fm);font-size:11px;color:var(--text3);border-top:1px solid var(--border);position:relative;z-index:1;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:none;}}
+
+@media(max-width:768px){
+  .nav-links,.nav-right{display:none;}
+  .burger{display:flex;}
+  section{padding:4rem 1.25rem;}
+  #hero{padding-left:1.25rem;padding-right:1.25rem;}
+  .hero-stats{gap:1.75rem;}
+  .projects-grid{grid-template-columns:1fr;}
+  .impact-strip{grid-template-columns:1fr 1fr;}
+  .edu-grid{grid-template-columns:1fr;}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:0.01ms !important;transition-duration:0.01ms !important;}
+  #bg-canvas{display:none;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<div id="scroll-progress"></div>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="monogram">HK</div>
+  <div class="splash-bar-wrap"><div class="splash-bar" id="splash-bar"></div></div>
+  <div class="splash-label">Initialising portfolio...</div>
+</div>
+
+<!-- MOBILE MENU -->
+<div class="mob-menu" id="mob-menu">
+  <button class="mob-close" onclick="closeMob()">&#x2715;</button>
+  <a href="#projects" onclick="closeMob()">Projects</a>
+  <a href="#experience" onclick="closeMob()">Experience</a>
+  <a href="#skills" onclick="closeMob()">Skills</a>
+  <a href="#education" onclick="closeMob()">Education</a>
+  <a href="#contact" onclick="closeMob()">Contact</a>
+</div>
+
+<!-- CV MODAL -->
+<div id="cv-modal">
+  <div class="cv-box">
+    <button class="cv-x" onclick="closeCV()">&#x2715;</button>
+    <div class="cv-title">Download CV</div>
+    <p class="cv-sub">A quick snapshot of Hamza's background. Email for the full PDF version.</p>
+    <div class="cv-row">
+      <div class="cv-row-t">Contact</div>
+      <div class="cv-row-b">hamzuuk8158@gmail.com &nbsp;·&nbsp; 07553 684142 &nbsp;·&nbsp; Nottingham, UK</div>
+    </div>
+    <div class="cv-row">
+      <div class="cv-row-t">Education</div>
+      <div class="cv-row-b">MSc Data Science, Nottingham Trent University (2025 to 2026)<br>BTech Computer Engineering, University of Mumbai (CGPI 7.37)</div>
+    </div>
+    <div class="cv-row">
+      <div class="cv-row-t">Key Projects</div>
+      <div class="cv-row-b">Social Media Analytics ML (AUC 0.96) &nbsp;·&nbsp; NHS A&amp;E Prediction (AUC 0.814) &nbsp;·&nbsp; UK Housing Market Analysis &nbsp;·&nbsp; Loan Default Risk Dashboard</div>
+    </div>
+    <div class="cv-row">
+      <div class="cv-row-t">Core Skills</div>
+      <div class="cv-row-b">Python &nbsp;·&nbsp; SQL &nbsp;·&nbsp; scikit-learn &nbsp;·&nbsp; Tableau &nbsp;·&nbsp; Flask &nbsp;·&nbsp; pandas &nbsp;·&nbsp; Power BI &nbsp;·&nbsp; Git</div>
+    </div>
+    <div class="cv-btns">
+      <a href="https://www.linkedin.com/in/hamzakhan-47799a404" target="_blank" class="btn-p" style="font-size:11px;padding:0.7rem 1.5rem;">View LinkedIn</a>
+      <a href="mailto:hamzuuk8158@gmail.com" class="btn-s" style="font-size:11px;padding:0.7rem 1.5rem;">Email for PDF</a>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Hamza <span>Khan</span></div>
+  <ul class="nav-links">
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="nav-cv" onclick="openCV()">Download CV</button>
+    <a href="https://github.com/hamza8158" target="_blank" class="nav-cta">GitHub &#x2197;</a>
+  </div>
+  <button class="burger" onclick="document.getElementById('mob-menu').classList.add('open')" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<main>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-tag"><span class="avail-dot"></span> Open to opportunities across the UK</div>
+  <h1 class="hero-name">Hamza<br><span class="outline">Khan</span></h1>
+  <p class="hero-role"><span class="hi">Data Scientist and Analyst</span> &nbsp;·&nbsp; Python · SQL · ML · Tableau &nbsp;·&nbsp; MSc at NTU Nottingham</p>
+  <p class="hero-summary">
+    I build <strong>end-to-end data science pipelines</strong> that go from raw data all the way to a deployed web app. My social media campaign model hit <strong>AUC 0.96</strong>. My NHS admission predictor hit <strong>AUC 0.814</strong>. No team, no corporate budget. Just Python, curiosity, and a GitHub repo that anyone can open right now.
+  </p>
+  <div class="hero-ctas">
+    <a href="#projects" class="btn-p">View Projects</a>
+    <button onclick="openCV()" class="btn-s">Download CV</button>
+    <a href="#contact" class="btn-s">Get In Touch</a>
+  </div>
+  <div class="hero-stats">
+    <div><div class="stat-num">0.96</div><div class="stat-label">Best AUC Score</div></div>
+    <div><div class="stat-num">4</div><div class="stat-label">End-to-End Projects</div></div>
+    <div><div class="stat-num">15K+</div><div class="stat-label">Records Analysed</div></div>
+    <div><div class="stat-num">3</div><div class="stat-label">Live Flask Web Apps</div></div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="sec-hd">
+    <div class="sec-tag">// 01 · Work</div>
+    <h2 class="sec-title">Projects</h2>
+  </div>
+  <div class="impact-strip">
+    <div class="impact-item"><span class="impact-num">0.96</span><span class="impact-desc">Social Media ML AUC</span></div>
+    <div class="impact-item"><span class="impact-num">15,000</span><span class="impact-desc">Campaigns Analysed</span></div>
+    <div class="impact-item"><span class="impact-num">0.814</span><span class="impact-desc">NHS Admission AUC</span></div>
+    <div class="impact-item"><span class="impact-num">10yr</span><span class="impact-desc">UK Housing Coverage</span></div>
+    <div class="impact-item"><span class="impact-num">3</span><span class="impact-desc">Live Flask Apps</span></div>
+  </div>
+  <div class="projects-grid">
+
+    <div class="pcard">
+      <div class="p-num">01 / 04</div>
+      <div class="p-title">Social Media Analytics and Campaign Prediction</div>
+      <div class="p-badges"><span class="badge b-cyan">AUC 0.96</span><span class="badge b-green">Live Flask App</span></div>
+      <p class="p-desc">An end-to-end data science project that analyses 15,000 social media campaigns across 5 platforms. Covers SQL business analysis, exploratory data analysis, machine learning, and a real-time prediction web app.</p>
+      <ul class="p-bullets">
+        <li>Covered 15,000 campaigns across Instagram, TikTok, YouTube, Twitter and Facebook</li>
+        <li>Random Forest classifier predicts campaign engagement with AUC 0.96</li>
+        <li>The web app takes your platform, content type, budget and posting time and gives an instant prediction with a probability score and real optimisation tips</li>
+        <li>Full SQL business analysis pipeline with EDA and feature engineering throughout</li>
+      </ul>
+      <div class="p-stack">
+        <span class="stag">Python</span><span class="stag">SQL</span><span class="stag">scikit-learn</span>
+        <span class="stag">Random Forest</span><span class="stag">Flask</span><span class="stag">pandas</span>
+      </div>
+      <a href="https://github.com/hamza8158/social-media-analytics" target="_blank" class="p-link">View on GitHub &#x2197;</a>
+    </div>
+
+    <div class="pcard">
+      <div class="p-num">02 / 04</div>
+      <div class="p-title">NHS A&amp;E Performance Analysis and Admission Prediction</div>
+      <div class="p-badges"><span class="badge b-cyan">AUC 0.814</span><span class="badge b-purple">Healthcare ML</span></div>
+      <p class="p-desc">A full end-to-end project analysing NHS A&amp;E performance and predicting hospital admissions. Covers the entire workflow from data generation through SQL analysis, EDA, feature engineering and machine learning to a live prediction app.</p>
+      <ul class="p-bullets">
+        <li>Found which hospitals and regions have the worst 4-hour breach rates using SQL</li>
+        <li>Triage category, patient age and arrival mode came out as the strongest admission predictors</li>
+        <li>Random Forest classifier trained on 10,000 synthetic records, achieving AUC 0.814</li>
+        <li>Live web app: enter patient details and get a real-time admission prediction from the trained model</li>
+      </ul>
+      <div class="p-stack">
+        <span class="stag">Python</span><span class="stag">SQL / SQLite</span><span class="stag">scikit-learn</span>
+        <span class="stag">Flask</span><span class="stag">matplotlib</span><span class="stag">seaborn</span>
+      </div>
+      <a href="https://github.com/hamza8158/nhs-ae-analysis" target="_blank" class="p-link">View on GitHub &#x2197;</a>
+    </div>
+
+    <div class="pcard">
+      <div class="p-num">03 / 04</div>
+      <div class="p-title">UK Housing Market Analysis</div>
+      <div class="p-badges"><span class="badge b-green">2015 to 2024</span><span class="badge b-purple">11 Regions</span></div>
+      <p class="p-desc">A data analyst project exploring UK residential property trends. Modelled on Land Registry and ONS patterns, it goes from raw data through SQL querying all the way to clear visual storytelling.</p>
+      <ul class="p-bullets">
+        <li>Tracked which UK regions have the highest average prices and how that shifted year on year</li>
+        <li>Measured the real market impact of COVID-19 on prices and transaction volumes across 2021 and 2022</li>
+        <li>Showed how property type and bedroom count affect price across all 11 regions</li>
+        <li>Produced 5 publication-quality charts including a region by year heatmap and a dual-axis trend chart</li>
+      </ul>
+      <div class="p-stack">
+        <span class="stag">Python</span><span class="stag">SQL / SQLite</span>
+        <span class="stag">pandas</span><span class="stag">matplotlib</span><span class="stag">seaborn</span>
+      </div>
+      <a href="https://github.com/hamza8158/uk-housing-analysis" target="_blank" class="p-link">View on GitHub &#x2197;</a>
+    </div>
+
+    <div class="pcard">
+      <div class="p-num">04 / 04</div>
+      <div class="p-title">Loan Default Prediction and Financial Risk Dashboard</div>
+      <div class="p-badges"><span class="badge b-cyan">Tableau Dashboard</span><span class="badge b-green">FinTech ML</span></div>
+      <p class="p-desc">A predictive model paired with an interactive dashboard that turns complex financial risk signals into plain-language insights, built specifically so non-technical stakeholders can act on it without touching the data.</p>
+      <ul class="p-bullets">
+        <li>Loan default prediction model uses income, credit score and employment history as inputs</li>
+        <li>Python and SQL pipeline handles the full process of cleaning, processing and feature extraction at scale</li>
+        <li>Tableau dashboard gives stakeholders instant risk segmentation without needing any technical knowledge</li>
+        <li>Risk scoring makes it straightforward to prioritise high-risk applicants across the whole portfolio</li>
+      </ul>
+      <div class="p-stack">
+        <span class="stag">Python</span><span class="stag">SQL</span><span class="stag">Tableau</span>
+        <span class="stag">scikit-learn</span><span class="stag">pandas</span>
+      </div>
+      <a href="https://github.com/hamza8158" target="_blank" class="p-link">View on GitHub &#x2197;</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="sec-hd">
+    <div class="sec-tag">// 02 · Background</div>
+    <h2 class="sec-title">Experience</h2>
+  </div>
+  <div class="timeline">
+
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <div class="tl-date">Nov 2025 to Present</div>
+      <div class="tl-role">Team Member, Part-Time</div>
+      <div class="tl-co">Splendid Hospitality Group, Chaiiwala, Nottingham</div>
+      <ul class="tl-ul">
+        <li>Delivered consistent service in a high-volume environment and picked up the communication and stakeholder skills that carry directly into client-facing data analyst work</li>
+        <li>Worked across teams to keep operations running smoothly under pressure and tight time windows</li>
+        <li>Tracked customer preference patterns to identify where service efficiency could improve and wait times could come down</li>
+      </ul>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot" style="background:var(--accent3);box-shadow:0 0 14px rgba(0,255,157,0.35);"></div>
+      <div class="tl-date">2025 · Independent Project</div>
+      <div class="tl-role">Social Media Analytics and ML Pipeline</div>
+      <div class="tl-co">github.com/hamza8158/social-media-analytics</div>
+      <ul class="tl-ul">
+        <li>Built the full pipeline from data generation through SQL business analysis, EDA and model training</li>
+        <li>Random Forest classifier hit AUC 0.96 predicting high versus low engagement across 15,000 campaigns</li>
+        <li>Deployed a Flask web app that returns instant predictions with probability scores and optimisation tips</li>
+      </ul>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot" style="background:var(--accent2);box-shadow:0 0 14px var(--glow2);"></div>
+      <div class="tl-date">2025 · Independent Project</div>
+      <div class="tl-role">NHS A&amp;E Data Science Pipeline</div>
+      <div class="tl-co">github.com/hamza8158/nhs-ae-analysis</div>
+      <ul class="tl-ul">
+        <li>Designed a 10,000-record synthetic dataset and wrote 12 SQL queries across regional performance and seasonal trends</li>
+        <li>Random Forest classifier reached AUC 0.814 with triage category and patient age as the top predictors</li>
+        <li>Shipped a live Flask app so anyone can enter patient details and get a real-time admission prediction</li>
+      </ul>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-dot" style="background:#7b5ea7;box-shadow:0 0 14px var(--glow2);"></div>
+      <div class="tl-date">2025 · Independent Project</div>
+      <div class="tl-role">UK Housing Market Analysis</div>
+      <div class="tl-co">github.com/hamza8158/uk-housing-analysis</div>
+      <ul class="tl-ul">
+        <li>Analysed 10 years of UK residential property data across 11 regions and answered 8 real business questions via SQL</li>
+        <li>Measured the COVID-19 price shock and new-build premiums across different property types</li>
+        <li>Produced 5 publication-quality visuals including a region by year heatmap and dual-axis trend chart</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="sec-hd">
+    <div class="sec-tag">// 03 · Capabilities</div>
+    <h2 class="sec-title">Skills</h2>
+  </div>
+  <div class="skills-grid">
+    <div class="sg"><div class="sg-title">Languages and Libraries</div><div class="skill-tags"><span class="stk">Python</span><span class="stk">SQL</span><span class="stk">Flask</span><span class="stk">Git</span><span class="stk">pandas</span><span class="stk">NumPy</span></div></div>
+    <div class="sg"><div class="sg-title">Machine Learning</div><div class="skill-tags"><span class="stk">scikit-learn</span><span class="stk">Random Forest</span><span class="stk">Logistic Regression</span><span class="stk">EDA</span><span class="stk">Feature Engineering</span></div></div>
+    <div class="sg"><div class="sg-title">Visualisation and BI</div><div class="skill-tags"><span class="stk">Tableau</span><span class="stk">Power BI</span><span class="stk">Matplotlib</span><span class="stk">Seaborn</span></div></div>
+    <div class="sg"><div class="sg-title">Tools and Platforms</div><div class="skill-tags"><span class="stk">Jupyter</span><span class="stk">Excel</span><span class="stk">SQLite</span><span class="stk">VS Code</span><span class="stk">GitHub</span></div></div>
+    <div class="sg"><div class="sg-title">Additional Technical</div><div class="skill-tags"><span class="stk">Flutter</span><span class="stk">Dart</span><span class="stk">WordPress Dev</span><span class="stk">Business Data Mgmt</span></div></div>
+    <div class="sg"><div class="sg-title">Languages</div><div class="skill-tags"><span class="stk">English, Fluent</span><span class="stk">Urdu, Native</span></div></div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="sec-hd">
+    <div class="sec-tag">// 04 · Education and Certs</div>
+    <h2 class="sec-title">Education and Certifications</h2>
+  </div>
+  <div class="edu-grid">
+    <div class="edu-card">
+      <div class="edu-deg">MSc, Data Science</div>
+      <div class="edu-school">Nottingham Trent University, UK</div>
+      <div class="edu-yr">Sept 2025 to 2026</div>
+    </div>
+    <div class="edu-card">
+      <div class="edu-deg">BTech, Computer Engineering</div>
+      <div class="edu-school">University of Mumbai, India</div>
+      <div class="edu-yr">Completed 2025 · CGPI 7.37</div>
+    </div>
+    <div class="edu-card" style="grid-column:1/-1;">
+      <div class="edu-deg">Certifications</div>
+      <div class="cert-list">
+        <div class="cert-item"><span class="cdot"></span>Scientific Computing with Python, freeCodeCamp, around 300 hours</div>
+        <div class="cert-item"><span class="cdot"></span>Flutter and Dart: The Complete Guide 2025 Edition, Udemy by Academind</div>
+        <div class="cert-item"><span class="cdot"></span>Become a WordPress Developer: Unlocking Power With Code, Udemy</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-wrap">
+    <div class="contact-title">Let's build<br>something real.</div>
+    <p class="contact-sub">Open to full-time, contract and graduate scheme roles across the UK. If you need someone who ships real work from day one, get in touch.</p>
+    <a href="mailto:hamzuuk8158@gmail.com" class="btn-p" style="font-size:13px;">hamzuuk8158@gmail.com</a>
+    <div class="contact-links">
+      <a href="https://www.linkedin.com/in/hamzakhan-47799a404" target="_blank" class="clink">LinkedIn &#x2197;</a>
+      <a href="https://github.com/hamza8158" target="_blank" class="clink">GitHub &#x2197;</a>
+      <a href="tel:07553684142" class="clink">07553 684142</a>
+      <a href="https://github.com/hamza8158/nhs-ae-analysis" target="_blank" class="clink">NHS Project &#x2197;</a>
+      <a href="https://github.com/hamza8158/social-media-analytics" target="_blank" class="clink">Social ML &#x2197;</a>
+      <a href="https://github.com/hamza8158/uk-housing-analysis" target="_blank" class="clink">Housing Project &#x2197;</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <p>Hamza Khan &nbsp;·&nbsp; Data Scientist and Analyst &nbsp;·&nbsp; Nottingham, UK &nbsp;·&nbsp; Built with purpose, shipped with care.</p>
+</footer>
+
+<script>
+// SPLASH
+window.addEventListener('load', () => {
+  document.getElementById('splash-bar').style.width = '100%';
+  setTimeout(() => document.getElementById('splash').classList.add('hidden'), 1700);
+});
+
+// SCROLL PROGRESS
+window.addEventListener('scroll', () => {
+  const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight) * 100;
+  document.getElementById('scroll-progress').style.width = Math.min(pct, 100) + '%';
+}, { passive: true });
+
+// REVEAL ON SCROLL
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.sec-hd,.pcard,.tl-item,.sg,.edu-card').forEach((el, i) => {
+  if (el.classList.contains('pcard') || el.classList.contains('sg')) {
+    el.style.transitionDelay = ((i % 4) * 0.1) + 's';
+  }
+  io.observe(el);
+});
+
+// MOBILE MENU
+function closeMob() { document.getElementById('mob-menu').classList.remove('open'); }
+
+// CV MODAL
+function openCV() { document.getElementById('cv-modal').classList.add('open'); }
+function closeCV() { document.getElementById('cv-modal').classList.remove('open'); }
+document.getElementById('cv-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeCV();
+});
+
+// ANIMATED BACKGROUND
+(function() {
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const mobile = window.innerWidth < 768;
+  const COUNT = mobile ? 38 : 85;
+  let W, H, particles;
+
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+
+  function Particle() {
+    this.x = Math.random() * W; this.y = Math.random() * H;
+    this.vx = (Math.random() - 0.5) * 0.22; this.vy = (Math.random() - 0.5) * 0.22;
+    this.r = Math.random() * 1.4 + 0.4; this.alpha = Math.random() * 0.32 + 0.08;
+    this.color = Math.random() > 0.6 ? '0,212,255' : Math.random() > 0.5 ? '123,94,167' : '0,255,157';
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    const g1 = ctx.createRadialGradient(W*0.2, H*0.3, 0, W*0.2, H*0.3, W*0.38);
+    g1.addColorStop(0, 'rgba(0,212,255,0.04)'); g1.addColorStop(1, 'transparent');
+    ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+
+    const g2 = ctx.createRadialGradient(W*0.8, H*0.7, 0, W*0.8, H*0.7, W*0.32);
+    g2.addColorStop(0, 'rgba(123,94,167,0.05)'); g2.addColorStop(1, 'transparent');
+    ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+
+    const maxDist = mobile ? 80 : 120;
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${p.color},${p.alpha})`; ctx.fill();
+    });
+
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < maxDist) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(0,212,255,${0.055*(1-dist/maxDist)})`;
+          ctx.lineWidth = 0.5; ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize, { passive: true });
+  resize();
+  particles = Array.from({ length: COUNT }, () => new Particle());
+  draw();
+})();
+</script>
+</body>
+</html>
